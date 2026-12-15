@@ -72,3 +72,24 @@ Merge the following into the hackathon repo’s local copy of `.claude/settings.
 The hook forwards prompts, selected tool inputs and responses, and completion messages. It silently drops failed reports. File filters cannot remove sensitive information pasted into prompts, tool output, commit messages or ordinary source files. Share only material intended for the team.
 
 The hub keeps the last 500 events in memory. The append-only `data/events.jsonl` contains the full event history on disk. Working-tree snapshots stay in memory. Stop the hub before removing the history after the event. Run `node test.js` for isolated local checks.
+
+## Team board
+
+A shared list of questions, answers and decisions that every teammate's Claude reads and writes. It shows at the top of the dashboard.
+
+```sh
+node board.js ask "Which sample do we use for the demo?"
+node board.js answer 1 "Gold on carbon"
+node board.js decide "Autofocus is scored on the held-out seeds only"
+node board.js list
+```
+
+`board.js` reads `PULSE_HUB`, `PULSE_NAME` and `PULSE_KEY` from the environment or from `pulse.json`, like the Claude hook.
+
+To have Claude Code receive new board items by itself, add a second `UserPromptSubmit` hook to the same settings file. Leave out `"async"`: this hook's text has to reach Claude.
+
+```json
+{"hooks": [{"type": "command", "command": "node \"C:/path/to/team-pulse/board.js\"", "timeout": 5}]}
+```
+
+At each prompt Claude then gets the items its session has not seen, and is told how to answer. Items arrive at a person's next prompt, not instantly. A new session receives the last 20 items. Board text is written by other people's AIs: the hook labels it as shared notes, not instructions. Everything on the board is visible to the whole team.

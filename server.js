@@ -44,7 +44,11 @@ function start() {
     }
     fs.closeSync(fd)
   }
-  const state = () => ({ people, events })
+  // shortcut: the board is kept whole in memory and on disk, fine for a few hundred items over one event.
+  const boardFile = path.join(__dirname, 'data', 'board.jsonl'), board = []
+  if (fs.existsSync(boardFile))
+    for (const row of fs.readFileSync(boardFile, 'utf8').split('\n')) try { board.push(JSON.parse(row)) } catch {}
+  const state = () => ({ people, events, board })
   const packet = data => 'data: ' + JSON.stringify(data) + '\n\n'
   function broadcast(data) {
     const frame = packet(data)
@@ -57,6 +61,16 @@ function start() {
   function report(type, body) {
     const name = clip(body.name, 80).trim(), time = Date.now()
     if (!name) throw Error()
+    if (type === 'board') {
+      const kind = ['question', 'decision', 'answer'].find(k => k === body.kind), text = clip(body.text, 4000).trim()
+      const re = kind === 'answer' ? Number(body.re) : undefined
+      if (!kind || !text || (kind === 'answer' && !board.some(b => b.n === re && b.kind === 'question'))) throw Error()
+      const item = { n: board.length + 1, kind, name, text, re, time }
+      fs.appendFileSync(boardFile, JSON.stringify(item) + '\n')
+      board.push(item)
+      broadcast({ board: item })
+      return 204
+    }
     const event = { type, name, time, id: randomUUID() }
     if (type === 'ai') {
       const text = String(body.text ?? '')
@@ -99,7 +113,7 @@ function start() {
     const url = req.url.split('?')[0]
     if (req.method === 'POST') {
       if (req.headers['x-pulse-key'] !== key) return finish(403)
-      if (!['/git', '/ai'].includes(url)) return finish(404)
+      if (!['/git', '/ai', '/board'].includes(url)) return finish(404)
       try {
         const chunks = []
         let size = 0
@@ -115,7 +129,7 @@ function start() {
     const cookie = 'pulse=' + encodeURIComponent(key)
     if (new URL(req.url, 'http://x').searchParams.get('k') === key)
       res.setHeader('Set-Cookie', cookie + '; HttpOnly; SameSite=Strict; Path=/')
-    else if (!(req.headers.cookie || '').split('; ').includes(cookie))
+    else if (req.headers['x-pulse-key'] !== key && !(req.headers.cookie || '').split('; ').includes(cookie))
       return finish(403, 'Open this page with ?k=<team key> at the end of the link')
     if (url === '/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache',
@@ -125,6 +139,7 @@ function start() {
       return res.write(packet(state()))
     }
     if (url === '/state') return finish(200, JSON.stringify(state()), 'application/json')
+    if (url === '/board') return finish(200, JSON.stringify(board), 'application/json')
     if (url === '/' || url === '/index.html')
       return finish(200, fs.readFileSync(path.join(__dirname, 'public', 'index.html')), 'text/html')
     finish(404)
