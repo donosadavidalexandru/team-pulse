@@ -245,6 +245,7 @@ const stream=new EventSource('/events')
 stream.onopen=()=>connection(true)
 stream.onerror=()=>connection(false)
 stream.onmessage=({data})=>{
+ sse=true
  const msg=JSON.parse(data)
  if(msg.events){people=msg.people;events=msg.events;cards();lists()}
  else if(msg.event){
@@ -257,6 +258,16 @@ stream.onmessage=({data})=>{
 }
 cards();lists();diagram()
 setInterval(cards,5000)
+// shortcut: Cloudflare quick tunnels hold back the live stream, so poll /state until a live message arrives. Remove on a named tunnel.
+let sse=false
+setInterval(async()=>{
+ if(sse)return
+ try{
+  const s=await(await fetch('/state')).json(), last=events.at(-1)?.id, fresh=s.events.at(-1)
+  people=s.people;events=s.events;cards();lists();connection(true)
+  if(fresh&&fresh.id!==last&&fresh.type==='ai'&&fresh.name===$('owner').value)diagram(fresh)
+ }catch{connection(false)}
+},3000)
 </script>
 </body>
 </html>
