@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Pulse</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fa;--card:white;--ink:#191d27;--muted:#646e80;--line:#e4e8ef;--soft:#f5f7fb;--blue:#1269e8;--green:#158653;--shadow:0 2px 5px #1e345407,0 6px 20px #1e345405;--wire:#b6c3d6}
+@media(prefers-color-scheme:dark){
+:root{--bg:#101216;--card:#1b1e25;--ink:#f4f5fb;--muted:#a3adbf;--line:#303640;--soft:#242934;--blue:#72afff;--green:#50d594;--wire:#576477}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"SF Pro","Segoe UI Variable","Segoe UI",sans-serif}
+button,select{cursor:pointer;color:inherit;background:none;border:0;font:inherit;padding:0;text-align:left}
+button:hover,select:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+svg{display:block;flex:none}
+.row,header,.heading,.label{display:flex;align-items:center;gap:8px}
+.wrap{width:min(1200px,93%);margin:auto}
+header{height:72px;background:var(--card);border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}
+h1{font-size:21px;letter-spacing:-.7px;font-weight:700}
+h2{font-size:18px;letter-spacing:-.45px;font-weight:650}
+h3{font-size:16px;letter-spacing:-.3px}
+.logo{width:36px;height:36px;background:linear-gradient(145deg,#429aff,#0661ec);border-radius:11px;color:white;display:grid;place-items:center;margin-right:3px}
+.repo{border-left:1px solid var(--line);margin-left:12px;padding-left:20px;text-decoration:none;color:var(--muted);font-weight:500;font-size:13px}
+.repo:hover{color:var(--blue)}
+.right{margin-left:auto}
+#connection{color:var(--green);font-size:13px;font-weight:600;background:color-mix(in srgb,currentColor 9%,transparent);padding:5px 12px;border-radius:20px}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.heading{margin:28px 0 16px}
+small,.small,time,.quiet{font-size:13px;color:var(--muted)}
+time{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}
+#team,.panels{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;overflow:hidden}
+.person{padding:18px 20px 14px;display:block;width:100%;transition:box-shadow .2s}
+.person:hover{background:var(--card);box-shadow:0 4px 16px #16315915;border-color:var(--wire)}
+.person .row:first-child{gap:12px}
+.avatar,.badge{display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--c) 13%,var(--card));color:var(--c);flex:none;font-weight:650}
+.avatar{position:relative;width:38px;height:38px;font-size:17px}
+.avatar i{position:absolute;bottom:-1px;right:-1px;background:#a5afbe;border-radius:50%;border:2px solid var(--card);width:13px;height:13px}
+.avatar .on{background:#25bc77}
+.branch{margin:16px 0;color:var(--muted);font-size:13px}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.stats{border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:13px}
+.stats b{font-weight:500;color:var(--ink)}
+.panels{margin:24px auto 40px;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.paneltop,.logtop{padding:16px 20px;border-bottom:1px solid var(--line);min-height:68px}
+.paneltop>svg{color:var(--blue);margin-right:2px}
+select{font-size:13px;background:var(--soft);border:1px solid var(--line);padding:6px 10px;border-radius:9px;max-width:45%}
+#diagram{background:radial-gradient(var(--line) 1px,transparent 1px) center/16px 16px, color-mix(in srgb,var(--soft) 55%,var(--card));padding:12px 8px;border-bottom:1px solid var(--line)}
+#diagram svg{width:100%;max-height:254px}
+.wire{stroke:var(--wire);stroke-width:1.7;fill:none}
+.node{fill:var(--card);stroke:var(--line);filter:drop-shadow(0 2px 2px #172e510b)}
+text{font-size:14px;font-weight:600;fill:var(--ink)}
+.pulse{stroke:var(--blue);stroke-width:3;stroke-dasharray:12 88;animation:travel .9s linear 2}
+.reverse{animation-direction:reverse}
+@keyframes travel{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;stroke-dasharray:none}*{transition:none!important}}
+.logtop{min-height:52px;padding-block:12px}
+.logtop h3{font-size:15px}
+.count{font-size:12px;color:var(--muted);border-radius:8px;background:var(--soft);padding:2px 7px}
+.list{overflow:auto;max-height:calc(100vh - 425px);min-height:480px}
+#messages{min-height:150px;max-height:380px}
+.entry{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;width:100%;border-bottom:1px solid var(--line);position:relative}
+.entry:last-child{border:0}
+.badge{width:32px;height:32px;border-radius:11px}
+#timeline .entry:not(:last-child):after{content:"";position:absolute;top:51px;bottom:-13px;left:35px;border-left:2px solid var(--line)}
+.content{min-width:0;flex:1}
+.content p{margin:4px 0;color:var(--muted);font-size:13px}
+.content strong{font-weight:600}
+.meta{color:var(--muted);font-size:12px;gap:5px}
+.empty{text-align:center;color:var(--muted);padding:44px 16px;font-size:13px}
+.empty svg{margin:0 auto 12px;color:var(--wire)}
+.empty b{display:block;margin-bottom:4px;font-size:15px;color:var(--ink);font-weight:600}
+#timeline .empty{padding-top:135px}
+dialog{background:var(--card);border:0;color:inherit;padding:0;width:min(760px,100%);height:100dvh;max-height:100dvh;max-width:100%;margin:0 0 0 auto;box-shadow:-10px 0 50px #0001}
+dialog::backdrop{background:#10182b52}
+dialog .paneltop{position:sticky;top:0;background:var(--card);z-index:1}
+#close{background:var(--soft);padding:8px;border-radius:50%}
+#detail{padding:20px;overflow-wrap:anywhere}
+details{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+summary{padding:14px;background:var(--soft);cursor:pointer}
+pre{margin:0;overflow:auto;font:13px/1.6 ui-monospace,Consolas,monospace}
+code{display:block;width:max-content;min-width:100%}
+code span{display:block;padding:0 12px;min-height:1.6em}
+.add{color:var(--green);background:#22be741c}
+.del{color:light-dark(#bf2936,#ff858e);background:#ef465019}
+.hunk{color:var(--blue);background:var(--soft)}
+.full{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+@media(max-width:900px){
+#team{grid-template-columns:1fr 1fr}.panels{grid-template-columns:1fr}.list{min-height:0;max-height:390px}#timeline .empty{padding-top:44px}.repo{display:none}}
+@media(max-width:540px){
+header{height:60px}.heading{margin:20px 0 12px}#team{gap:10px}.person{padding:12px}.avatar{width:30px;height:30px;font-size:15px}.person .row:first-child{gap:8px}.branch{margin:12px 0}.stats{font-size:12px;gap:4px}.panels{margin-top:16px;gap:16px}.paneltop,.entry,.logtop{padding:14px}.paneltop{min-height:58px}#timeline .entry:after{display:none}.entry{gap:8px}.stats>svg{display:none}h2{font-size:16px}.badge{width:26px;height:26px}.card{border-radius:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="logo"><svg width="27" height="27" viewBox="0 0 28 28"><path d="M2 14h6l4-10 5 20 4-10h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<h1>Team Pulse</h1>
+<a class="repo row" href="https://github.com/andreisticlaru/microscopy-hackathon-3" rel="noreferrer"><span data-icon="branch"></span>andreisticlaru / microscopy-hackathon-3 ↗</a>
+<div class="row right" id="connection"><i class="dot"></i><span id="live">Connecting</span></div>
+</div></header>
+<main class="wrap">
+<div class="heading"><h2>Team overview</h2><span class="right quiet" id="online"></span></div>
+<div id="team"></div>
+<div class="panels">
+<section class="card">
+<div class="row paneltop"><span data-icon="commit"></span><h2>Git activity</h2>
+<select id="filter" class="right" aria-label="Filter git activity"><option value="">All teammates</option></select></div>
+<div class="list" id="timeline"></div>
+</section>
+<section class="card">
+<div class="row paneltop"><span data-icon="flow"></span><h2>AI flow</h2><select class="right" id="owner" aria-label="AI flow owner"></select></div>
+<div id="diagram"></div>
+<div class="row logtop"><h3>Message log</h3><span class="count" id="count"></span></div>
+<div class="list" id="messages"></div>
+</section>
+</div>
+</main>
+<dialog id="sheet" aria-labelledby="title"><div class="row paneltop"><h2 id="title"></h2><button class="right" id="close" aria-label="Close" data-icon="close"></button></div><div id="detail"></div></dialog>
+<script>
+const $ = id => document.getElementById(id)
+const esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const paths = {
+ branch:'M6 3v12m0 0c0-7 12-1 12-9 M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ commit:'M2 12h5m10 0h5 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+ push:'M12 17V3m-6 6 6-6 6 6M4 17v4h16v-4',
+ pull:'M12 3v14m-6-6 6 6 6-6M4 17v4h16v-4',
+ file:'M5 2h9l5 5v15H5z M14 2v6h5 M9 13h6m-6 4h5',
+ flow:'M8 12H3m10 0c5 0 1-8 7-8m-7 8h7m-7 0c5 0 1 8 7 8 M13 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+ close:'M6 6l12 12M6 18 18 6', next:'M9 6l6 6-6 6',
+ chat:'M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12Z M8 12h.1m4 0h.1m4 0h.1'
+}
+function icon(key,size=18){
+ return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+(Object.hasOwn(paths,key)?paths[key]:paths.branch)+'"/></svg>'
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,20))
+const names=['David','Andrei','Nick','Daniel']
+const colors=new Map(Object.entries({David:'#3983ed',Andrei:'#9260dd',Nick:'#16a58c',Daniel:'#dc8840',Claude:'#de7853',Astra:'#12a88b',Gemini:'#5387fa',Subagents:'#9965df'}))
+const color=n=>colors.get(n)||'#718099'
+let people={},events=[],connected=false
+for(const n of names) for(const id of ['filter','owner']) $(id).add(new Option(n,n))
+function cards(){
+ let online=0
+ $('team').innerHTML=names.map((n,i)=>{
+  const p=people[n], on=connected && p && Date.now()-p.time<30000
+  if(on) online++
+  const total=p?.files.length
+  return '<button class="person card" data-person="'+i+'"><div class="row"><span class="avatar" style="--c:'+color(n)+'">'+n[0]+'<i class="'+(on?'on':'')+'"></i></span><h3>'+n+'</h3><span class="right quiet">'+icon('next',16)+'</span></div>'+
+   '<div class="row branch">'+icon('branch',16)+'<span class="truncate">'+esc(p?.branch||'No branch yet')+'</span></div>'+
+   '<div class="row stats">'+icon('file',15)+'<b>'+(p?total:'—')+' file'+(total===1?'':'s')+'</b>'+
+   '<span class="right" title="Ahead / behind">↑ '+(p?.ahead??'–')+' &nbsp; ↓ '+(p?.behind??'–')+'</span></div></button>'
+ }).join('')
+ $('online').textContent=online+' of 4 online'
+}
+
+function diagram(event){
+ const owner=$('owner').value
+ const nodes=[[owner,70,115],['Claude',231,115],['Astra',421,37],['Gemini',421,115],['Subagents',421,193]]
+ const marks=[
+  '<circle cy="-5" r="4" fill="currentColor"/><path d="M-8 8a8 7 0 0 1 16 0Z" fill="currentColor"/>',
+  Array.from({length:12},(_,i)=>'<path d="M0 -10V0" transform="rotate('+i*30+')" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>').join(''),
+  '<path fill="currentColor" d="M0-12 3-4 10-6 5 0 10 6 3 4 0 12-3 4-10 6-5 0-10-6-3-4Z"/>',
+  '<path fill="currentColor" d="M0-12Q1-1 12 0Q1 1 0 12Q-1 1-12 0Q-1-1 0-12"/>',
+  '<g fill="currentColor"><circle cy="-7" r="3.5"/><circle cx="-7" cy="6" r="3.5"/><circle cx="7" cy="6" r="3.5"/></g><path d="M0-7V0H-7V6M0 0H7V6" fill="none" stroke="currentColor" stroke-width="2"/>'
+ ]
+ const lines=nodes.map(([n,x,y],i)=>{
+  if(i===1)return ''
+  const d=i===0?'M170 115H125':'M290 115C330 115 308 '+y+' 352 '+y
+  const active=event && (event.from===n || event.to===n)
+  return '<path class="wire" d="'+d+'"/>'+(active?'<path class="wire pulse '+(event.from===n?'reverse':'')+'" pathLength="100" d="'+d+'"/>':'')
+ }).join('')
+ $('diagram').innerHTML='<svg viewBox="0 0 500 230" role="img" aria-label="Claude connects '+esc(owner)+' to Astra, Gemini and Subagents">'+lines+
+ nodes.map(([n,x,y],i)=>{
+  const w=[110,122,138,138,138][i]
+  return '<g transform="translate('+x+' '+y+')" style="color:'+color(n)+'"><rect class="node" x="'+(-w/2)+'" y="-24" width="'+w+'" height="48" rx="14"/><g transform="translate('+(-w/2+24)+' 0)">'+marks[i]+'</g><text x="'+(-w/2+43)+'" y="5">'+esc(n)+'</text></g>'
+ }).join('')+'</svg>'
+ const pulse=$('diagram').querySelector('.pulse')
+ if(pulse)setTimeout(()=>pulse.remove(),1900)
+}
+const time=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
+const verbs=new Map(Object.entries({commit:'committed',push:'pushed',pull:'pulled',checkout:'checked out',reset:'reset',merge:'merged',rebase:'rebased'}))
+function entry(e){
+ const ai=e.type==='ai', who=ai?e.from:e.name
+ const label=ai?esc(who)+' → '+esc(e.to):esc(who)+' '+esc(verbs.get(e.action)||e.action)
+ const info=ai?e.action:(e.branch+' · '+e.files.length+' file'+(e.files.length===1?'':'s')+' · '+e.hash.slice(0,7))
+ return '<button class="entry" data-id="'+esc(e.id)+'"><span class="badge" style="--c:'+color(who)+'">'+icon(ai?'chat':e.action,17)+'</span><div class="content">'+
+ '<div class="row"><strong class="truncate">'+label+'</strong><time class="right">'+time(e.time)+'</time></div>'+
+ '<p class="truncate">'+esc((ai?e.preview:e.message).slice(0,220))+'</p><div class="row meta">'+(ai?'':icon('branch',13))+'<span class="truncate">'+esc(info)+'</span></div></div></button>'
+}
+function empty(key,title,description){
+ return '<div class="empty">'+icon(key,36)+'<b>'+esc(title)+'</b>'+esc(description)+'</div>'
+}
+function lists(){
+ const git=events.filter(e=>e.type==='git'&&(!$('filter').value||e.name===$('filter').value))
+ const ai=events.filter(e=>e.type==='ai'&&e.name===$('owner').value)
+ $('timeline').innerHTML=git.reverse().map(entry).join('')||empty('commit','No Git activity yet','New commits, checkouts, pulls and pushes will appear here.')
+ $('messages').innerHTML=ai.reverse().map(entry).join('')||empty('chat','No messages yet','Waiting for '+$('owner').value+'’s Claude Code hook.')
+ $('count').textContent=ai.length
+}
+function show(title,description,files){
+ $('title').textContent=title
+ $('detail').innerHTML='<div class="full">'+esc(description)+'</div>'
+ if(files && !files.length)$('detail').innerHTML+='<p class="quiet">No reportable file changes.</p>'
+ files?.forEach((f,i)=>{
+  const el=document.createElement('details')
+  el.innerHTML='<summary>'+esc(f.status)+' &nbsp; '+esc(f.path)+'</summary>'
+  el.ontoggle=()=>{
+   if(!el.open||el.children.length>1)return
+   const diff=f.diff||(f.status.includes('?')?'Untracked · contents withheld':'No text diff available')
+   el.insertAdjacentHTML('beforeend','<pre><code>'+diff.split('\n').map(l=>{
+    const cls=l.startsWith('+')?'add':l.startsWith('-')?'del':l.startsWith('@@')?'hunk':''
+    return '<span class="'+cls+'">'+esc(l)+'</span>'
+   }).join('')+'</code></pre>')
+  }
+  $('detail').append(el)
+  el.open=i===0
+ })
+ $('sheet').showModal()
+ $('sheet').scrollTop=0
+}
+document.addEventListener('click',ev=>{
+ const btn=ev.target.closest('button')
+ if(!btn)return
+ if(btn.id==='close')return $('sheet').close()
+ if(btn.dataset.person){
+  const n=names[btn.dataset.person], p=people[n]
+  show(n+' · Working tree',p?p.branch+' · Last seen '+time(p.time):'Waiting for the Git agent.',p?.files)
+ }else{
+  const e=events.find(e=>e.id===btn.dataset.id)
+  if(e?.type==='git')show(e.name+' · '+e.action,[e.message,e.branch,e.hash].join('\n'),e.files)
+  if(e?.type==='ai')show(e.from+' → '+e.to,e.name+' · '+e.action+' · '+time(e.time)+'\n\n'+e.text)
+ }
+})
+$('filter').onchange=lists
+$('owner').onchange=()=>{diagram();lists()}
+function connection(ok){
+ connected=ok
+ $('live').textContent=ok?'Live':'Reconnecting'
+ $('connection').style.color=ok?'var(--green)':'var(--muted)'
+ cards()
+}
+const stream=new EventSource('/events')
+stream.onopen=()=>connection(true)
+stream.onerror=()=>connection(false)
+stream.onmessage=({data})=>{
+ const msg=JSON.parse(data)
+ if(msg.events){people=msg.people;events=msg.events;cards();lists()}
+ else if(msg.event){
+  events.push(msg.event)
+  if(events.length>500)events.shift()
+  if(msg.event.type==='ai'&&msg.event.name===$('owner').value)diagram(msg.event)
+  lists()
+ }else if(msg.person){people[msg.person.name]=msg.person;cards()}
+ else if(people[msg.name]){people[msg.name].time=msg.time;cards()}
+}
+cards();lists();diagram()
+setInterval(cards,5000)
+</script>
+</body>
+</html>
